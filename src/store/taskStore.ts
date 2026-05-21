@@ -1,10 +1,10 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Task } from '../types/task'
+import type { Task, Priority } from '../types/task'
 
 interface TaskState {
   tasks: Task[]
-  addTask: (text: string) => void
+  addTask: (text: string, priority: Priority, dueDate?: string) => void
   toggleTask: (id: string) => void
   deleteTask: (id: string) => void
 }
@@ -13,7 +13,7 @@ export const useTaskStore = create<TaskState>()(
   persist(
     (set) => ({
       tasks: [],
-      addTask: (text) =>
+      addTask: (text, priority, dueDate) =>
         set((state) => ({
           tasks: [
             {
@@ -21,6 +21,8 @@ export const useTaskStore = create<TaskState>()(
               text,
               completed: false,
               createdAt: Date.now(),
+              priority,
+              dueDate,
             },
             ...state.tasks,
           ],

@@ -1,11 +1,28 @@
+import { useState } from 'react'
 import TaskInput from './components/TaskInput'
 import TaskList from './components/TaskList'
+import FilterBar from './components/FilterBar'
 import { useTaskStore } from './store/taskStore'
+import type { Priority } from './types/task'
+
+type PriorityFilter = 'all' | Priority
+type StatusFilter = 'all' | 'pending' | 'done'
 
 export default function App() {
   const tasks = useTaskStore((s) => s.tasks)
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+
   const done = tasks.filter((t) => t.completed).length
   const pending = tasks.length - done
+
+  const filtered = tasks.filter((t) => {
+    const matchPriority = priorityFilter === 'all' || (t.priority ?? 'medium') === priorityFilter
+    const matchStatus =
+      statusFilter === 'all' ||
+      (statusFilter === 'done' ? t.completed : !t.completed)
+    return matchPriority && matchStatus
+  })
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
@@ -25,7 +42,13 @@ export default function App() {
         </header>
 
         <TaskInput />
-        <TaskList />
+        <FilterBar
+          priorityFilter={priorityFilter}
+          statusFilter={statusFilter}
+          onPriorityChange={setPriorityFilter}
+          onStatusChange={setStatusFilter}
+        />
+        <TaskList tasks={filtered} />
       </div>
     </div>
   )
